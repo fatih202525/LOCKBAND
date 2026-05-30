@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cellular Band Controller - Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'deep-navy': '#0f172a',
+                        'electric-cyan': '#06b6d4',
+                        'neon-green': '#22c55e',
+                        'amber-gold': '#f59e0b',
+                        'terminal-bg': '#020617',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px rgba(6, 182, 212, 0.2)' },
+                            '100%': { boxShadow: '0 0 20px rgba(6, 182, 212, 0.6)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(6, 182, 212, 0.4);
+            transform: translateY(-2px);
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            width: 4px;
+        }
+        .scrollbar-hide::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .scrollbar-hide::-webkit-scrollbar-thumb {
+            background: rgba(6, 182, 212, 0.3);
+            border-radius: 10px;
+        }
+        .metric-glow-green { box-shadow: 0 0 15px rgba(34, 197, 94, 0.15); }
+        .metric-glow-amber { box-shadow: 0 0 15px rgba(245, 158, 11, 0.15); }
+        .metric-glow-red { box-shadow: 0 0 15px rgba(239, 68, 68, 0.15); }
+        
+        .sparkline-container {
+            height: 40px;
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+        }
+        .spark-bar {
+            width: 4px;
+            background: #06b6d4;
+            border-radius: 1px;
+        }
+    </style>
+</head>
+<body class="bg-deep-navy text-slate-200 font-sans min-h-screen selection:bg-electric-cyan selection:text-white overflow-x-hidden">
+
+    <!-- Header Section -->
+    <header class="sticky top-0 z-50 bg-deep-navy/80 backdrop-blur-md border-b border-white/10 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 bg-electric-cyan rounded-lg flex items-center justify-center shadow-lg shadow-electric-cyan/20">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-deep-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                </svg>
+            </div>
+            <h1 class="text-xl font-display font-bold tracking-tight text-white uppercase tracking-wider">Cellular Band Controller</h1>
+        </div>
+        <div class="flex items-center bg-slate-800/50 px-4 py-1.5 rounded-full border border-white/5 space-x-3">
+            <span class="font-mono text-xs text-slate-400 uppercase tracking-widest">Device ID:</span>
+            <span class="font-mono font-bold text-electric-cyan">ANDROID 16</span>
+            <div class="flex items-center space-x-2 border-l border-white/10 pl-3">
+                <div class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-neon-green opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-neon-green"></span>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-tighter text-neon-green">Connected</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-[1400px] mx-auto p-6 space-y-6">
+        
+        <!-- Primary Status Hero -->
+        <section class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <!-- Target Configuration -->
+            <div class="md:col-span-8 glass-card rounded-2xl p-6 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <svg class="w-32 h-32 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                </div>
+                <p class="text-xs font-mono text-slate-400 uppercase tracking-[0.2em] mb-4">Target Band Configuration</p>
+                <div class="flex flex-wrap gap-3">
+                    <span class="px-5 py-2 bg-electric-cyan/10 border border-electric-cyan/30 rounded-lg text-electric-cyan font-mono text-3xl font-extrabold tracking-tighter">B3</span>
+                    <span class="px-5 py-2 bg-electric-cyan/10 border border-electric-cyan/30 rounded-lg text-electric-cyan font-mono text-3xl font-extrabold tracking-tighter">B7</span>
+                    <span class="px-5 py-2 bg-electric-cyan/10 border border-electric-cyan/30 rounded-lg text-electric-cyan font-mono text-3xl font-extrabold tracking-tighter">B28</span>
+                    <span class="px-5 py-2 bg-electric-cyan/10 border border-electric-cyan/30 rounded-lg text-electric-cyan font-mono text-3xl font-extrabold tracking-tighter">B32</span>
+                    <span class="px-5 py-2 bg-electric-cyan/10 border border-electric-cyan/30 rounded-lg text-electric-cyan font-mono text-3xl font-extrabold tracking-tighter">B40</span>
+                </div>
+                <div class="mt-6 flex items-center text-xs text-slate-500 font-mono italic">
+                    <svg class="w-3 h-3 mr-1 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Polling internal radio frequency state...
+                </div>
+            </div>
+
+            <!-- Live Lock Status -->
+            <div class="md:col-span-4 glass-card rounded-2xl p-6 flex flex-col justify-between border-neon-green/30">
+                <div>
+                    <p class="text-xs font-mono text-slate-400 uppercase tracking-[0.2em] mb-4">Current Lock Engine</p>
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-neon-green/20 p-4 rounded-full ring-4 ring-neon-green/5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-neon-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-display font-black text-white">ACTIVE</h2>
+                            <p class="text-neon-green text-sm font-semibold tracking-wide">Sync: 100% Locked</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-white/5 flex justify-between items-center text-[10px] font-mono text-slate-500 uppercase">
+                    <span>Carrier Sched: High Priority</span>
+                    <span>T-Minus: 0.0s</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Telemetry Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- RSRP Card -->
+            <div class="glass-card rounded-xl p-5 group relative" title="Reference Signal Received Power - Measures the power of the LTE Reference Signals spread over the full bandwidth and narrowband.">
+                <div class="flex justify-between items-start mb-3">
+                    <span class="text-xs font-mono text-slate-400">RSRP</span>
+                    <span class="text-[10px] bg-neon-green/10 text-neon-green px-2 py-0.5 rounded uppercase font-bold">Excellent</span>
+                </div>
+                <div class="flex items-baseline space-x-1 mb-4">
+                    <span class="text-4xl font-mono font-bold text-white">-72.4</span>
+                    <span class="text-sm text-slate-400 font-mono">dBm</span>
+                </div>
+                <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden mb-4">
+                    <div class="h-full bg-neon-green" style="width: 85%"></div>
+                </div>
+                <div class="sparkline-container" id="sparkline-rsrp">
+                    <!-- JS populated -->
+                </div>
+                <p class="mt-3 text-[10px] text-slate-500 font-mono">Last updated: 1s ago</p>
+            </div>
+
+            <!-- RSRQ Card -->
+            <div class="glass-card rounded-xl p-5 group" title="Reference Signal Received Quality - Quality of the received signal.">
+                <div class="flex justify-between items-start mb-3">
+                    <span class="text-xs font-mono text-slate-400">RSRQ</span>
+                    <span class="text-[10px] bg-neon-green/10 text-neon-green px-2 py-0.5 rounded uppercase font-bold">Strong</span>
+                </div>
+                <div class="flex items-baseline space-x-1 mb-4">
+                    <span class="text-4xl font-mono font-bold text-white">-4.1</span>
+                    <span class="text-sm text-slate-400 font-mono">dB</span>
+                </div>
+                <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden mb-4">
+                    <div class="h-full bg-neon-green" style="width: 92%"></div>
+                </div>
+                <div class="sparkline-container" id="sparkline-rsrq"></div>
+                <p class="mt-3 text-[10px] text-slate-500 font-mono">Last updated: 1s ago</p>
+            </div>
+
+            <!-- SINR Card -->
+            <div class="glass-card rounded-xl p-5 group" title="Signal-to-Interference-plus-Noise Ratio - Signal strength relative to noise and interference.">
+                <div class="flex justify-between items-start mb-3">
+                    <span class="text-xs font-mono text-slate-400">SINR</span>
+                    <span class="text-[10px] bg-neon-green/10 text-neon-green px-2 py-0.5 rounded uppercase font-bold">Optimal</span>
+                </div>
+                <div class="flex items-baseline space-x-1 mb-4">
+                    <span class="text-4xl font-mono font-bold text-white">28.5</span>
+                    <span class="text-sm text-slate-400 font-mono">dB</span>
+                </div>
+                <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden mb-4">
+                    <div class="h-full bg-neon-green" style="width: 95%"></div>
+                </div>
+                <div class="sparkline-container" id="sparkline-sinr"></div>
+                <p class="mt-3 text-[10px] text-slate-500 font-mono">Last updated: 1s ago</p>
+            </div>
+
+            <!-- Throughput Card -->
+            <div class="glass-card rounded-xl p-5 group" title="Network Speed - Live data transfer rates.">
+                <div class="flex justify-between items-start mb-3">
+                    <span class="text-xs font-mono text-slate-400">THROUGHPUT</span>
+                    <span class="text-[10px] bg-electric-cyan/10 text-electric-cyan px-2 py-0.5 rounded uppercase font-bold">Turbo</span>
+                </div>
+                <div class="flex items-baseline space-x-1 mb-4">
+                    <span class="text-4xl font-mono font-bold text-white">295.6</span>
+                    <span class="text-sm text-slate-400 font-mono">Mbps</span>
+                </div>
+                <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden mb-4">
+                    <div class="h-full bg-electric-cyan" style="width: 78%"></div>
+                </div>
+                <div class="sparkline-container" id="sparkline-throughput"></div>
+                <p class="mt-3 text-[10px] text-slate-500 font-mono">Last updated: 2s ago</p>
+            </div>
+        </section>
+
+        <!-- Bottom Layout: History and Logs -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Table History -->
+            <div class="lg:col-span-2 glass-card rounded-2xl overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                    <h3 class="text-sm font-mono font-bold text-slate-300 uppercase tracking-widest">Spectral History Table</h3>
+                    <span class="text-[10px] font-mono text-slate-500">Auto-refreshing 1Hz</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left font-mono text-xs">
+                        <thead class="bg-slate-900/50 text-slate-500 uppercase tracking-tighter">
+                            <tr>
+                                <th class="px-6 py-3 font-medium">Timestamp</th>
+                                <th class="px-6 py-3 font-medium">Active</th>
+                                <th class="px-6 py-3 font-medium text-right">RSRP</th>
+                                <th class="px-6 py-3 font-medium text-right">RSRQ</th>
+                                <th class="px-6 py-3 font-medium text-right">SINR</th>
+                                <th class="px-6 py-3 font-medium text-right text-electric-cyan">Speed</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="hover:bg-white/5 transition-colors">
+                                <td class="px-6 py-3 text-slate-400">07:08:21</td>
+                                <td class="px-6 py-3"><span class="text-electric-cyan">B32</span></td>
+                                <td class="px-6 py-3 text-right">-89.7</td>
+                                <td class="px-6 py-3 text-right">-11.5</td>
+                                <td class="px-6 py-3 text-right">15.2</td>
+                                <td class="px-6 py-3 text-right font-bold text-electric-cyan">175.8</td>
+                            </tr>
+                            <tr class="bg-electric-cyan/5 border-l-2 border-electric-cyan">
+                                <td class="px-6 py-3 text-white">07:08:20</td>
+                                <td class="px-6 py-3"><span class="text-electric-cyan font-bold underline">B3</span></td>
+                                <td class="px-6 py-3 text-right">-72.4</td>
+                                <td class="px-6 py-3 text-right">-4.1</td>
+                                <td class="px-6 py-3 text-right">28.5</td>
+                                <td class="px-6 py-3 text-right font-bold text-electric-cyan">295.6</td>
+                            </tr>
+                            <tr class="hover:bg-white/5 transition-colors">
+                                <td class="px-6 py-3 text-slate-400">07:08:20</td>
+                                <td class="px-6 py-3"><span class="text-slate-400">B28</span></td>
+                                <td class="px-6 py-3 text-right text-red-400">-105.8</td>
+                                <td class="px-6 py-3 text-right text-red-400">-19.4</td>
+                                <td class="px-6 py-3 text-right text-red-400">2.1</td>
+                                <td class="px-6 py-3 text-right font-bold text-red-400">14.2</td>
+                            </tr>
+                            <tr class="hover:bg-white/5 transition-colors">
+                                <td class="px-6 py-3 text-slate-400">07:08:19</td>
+                                <td class="px-6 py-3"><span class="text-electric-cyan">B40</span></td>
+                                <td class="px-6 py-3 text-right">-95.6</td>
+                                <td class="px-6 py-3 text-right">-16.2</td>
+                                <td class="px-6 py-3 text-right">8.9</td>
+                                <td class="px-6 py-3 text-right font-bold text-electric-cyan">98.4</td>
+                            </tr>
+                            <tr class="hover:bg-white/5 transition-colors">
+                                <td class="px-6 py-3 text-slate-400">07:08:19</td>
+                                <td class="px-6 py-3"><span class="text-electric-cyan">B7</span></td>
+                                <td class="px-6 py-3 text-right">-82.1</td>
+                                <td class="px-6 py-3 text-right">-8.7</td>
+                                <td class="px-6 py-3 text-right">20.3</td>
+                                <td class="px-6 py-3 text-right font-bold text-electric-cyan">215.5</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Terminal Style Panel -->
+            <div class="glass-card rounded-2xl bg-terminal-bg border-slate-700/50 flex flex-col h-[400px]">
+                <div class="px-4 py-2 border-b border-white/5 flex items-center bg-slate-900/50">
+                    <div class="flex space-x-1.5">
+                        <div class="w-2.5 h-2.5 rounded-full bg-red-500/50"></div>
+                        <div class="w-2.5 h-2.5 rounded-full bg-amber-500/50"></div>
+                        <div class="w-2.5 h-2.5 rounded-full bg-green-500/50"></div>
+                    </div>
+                    <span class="ml-4 text-[10px] font-mono text-slate-500 uppercase tracking-widest">execution_log.sh</span>
+                </div>
+                <div class="p-4 font-mono text-[11px] leading-relaxed scrollbar-hide overflow-y-auto flex-1 text-slate-400 space-y-1" id="terminal-content">
+                    <p class="text-electric-cyan">--- Band Locking Sequence Initiated for ANDROID 16 ---</p>
+                    <p><span class="text-slate-600">[07:08:15.123]</span> LOG: Initiating lock request for BAND 3...</p>
+                    <p><span class="text-slate-600">[07:08:15.423]</span> LOG: Initiating lock request for BAND 7...</p>
+                    <p><span class="text-slate-600">[07:08:15.723]</span> LOG: Initiating lock request for BAND 28...</p>
+                    <p><span class="text-slate-600">[07:08:16.023]</span> LOG: Initiating lock request for BAND 32...</p>
+                    <p><span class="text-slate-600">[07:08:16.323]</span> LOG: Initiating lock request for BAND 40...</p>
+                    <p class="text-neon-green"><span class="text-slate-600">[07:08:16.623]</span> STATUS: Band locking successful. Device ANDROID 16 is now synchronized.</p>
+                    <p class="text-neon-green font-bold"><span class="text-slate-600">[07:08:16.623]</span> CONNECTION: Active. Monitoring carrier metrics...</p>
+                    <p class="pt-2 text-slate-500 italic underline">Waiting for telemetry heartbeat...</p>
+                    <p><span class="text-slate-600">[07:08:17.101]</span> METRIC: RSRP Polling...</p>
+                    <p><span class="text-slate-600">[07:08:17.250]</span> METRIC: Received Signal Quality stable.</p>
+                    <p><span class="text-slate-600">[07:08:18.005]</span> SYSTEM: Handover potential detected on Band 28 (ignored by lock).</p>
+                    <p><span class="text-slate-600">[07:08:19.444]</span> TRACE: TX Power 23dBm, RX Ant 0/1 Active.</p>
+                    <p><span class="text-slate-600">[07:08:20.100]</span> LOG: Carrier Aggregation state: [3A-7A-28A]</p>
+                    <p class="animate-pulse text-electric-cyan">_</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Generate random sparkline data
+        function createSparkline(elementId, colorClass) {
+            const container = document.getElementById(elementId);
+            for (let i = 0; i < 20; i++) {
+                const height = Math.floor(Math.random() * 80) + 20;
+                const bar = document.createElement('div');
+                bar.className = `spark-bar ${colorClass}`;
+                bar.style.height = `${height}%`;
+                bar.style.opacity = (i / 20).toString();
+                container.appendChild(bar);
+            }
+        }
+
+        // Initialize sparklines
+        document.addEventListener('DOMContentLoaded', () => {
+            createSparkline('sparkline-rsrp', 'bg-neon-green');
+            createSparkline('sparkline-rsrq', 'bg-neon-green');
+            createSparkline('sparkline-sinr', 'bg-neon-green');
+            createSparkline('sparkline-throughput', 'bg-electric-cyan');
+            
+            // Auto-scroll terminal to bottom
+            const term = document.getElementById('terminal-content');
+            term.scrollTop = term.scrollHeight;
+        });
+
+        // Hover Effect Details - Simple implementation for descriptions
+        const cards = document.querySelectorAll('.glass-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                // Future expansion: dynamic tooltip or overlay
+            });
+        });
+    </script>
+</body>
+</html>
+
